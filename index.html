@@ -3,78 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MiChanBot — Cozy, Cloud-Hosted AI Companion for Live Streams</title>
+  <title>MiChanBot</title>
   <meta
     name="description"
-    content="MiChanBot is an open-source, cloud-hosted AI stream companion running in your own Cloudflare account with Google Gemini. Explore the Brain, Twitch, Discord, and Monitor repositories."
+    content="A cozy, self-hosted AI chat companion for live streams — running on Cloudflare Workers and Google Gemini."
   />
-  <meta property="og:title" content="MiChanBot — Cozy, Cloud-Hosted AI Stream Companion" />
+  <meta property="og:title" content="MiChanBot" />
   <meta
     property="og:description"
-    content="Self-hosted on Cloudflare Workers and Google Gemini. Warm in-character stream replies, short-term privacy-first memory, and zero always-on PC required."
+    content="A cozy, self-hosted AI chat companion for live streams — running on Cloudflare Workers and Google Gemini."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://michanbot19.github.io/" />
   <style>
     :root {
-      --bg: #f9f6f1;
-      --bg-band: #f1ebe1;
-      --surface: #ffffff;
-      --surface-muted: #f6f2eb;
-      --ink: #1c1917;
-      --ink-secondary: #544e48;
-      --ink-muted: #787067;
-      --border: rgba(28, 25, 23, 0.1);
-      --border-strong: rgba(28, 25, 23, 0.18);
-      --primary: #1e6b5e;
-      --primary-hover: #165248;
-      --primary-soft: rgba(30, 107, 94, 0.09);
-      --primary-ink: #ffffff;
-      --warm: #b55a2c;
-      --warm-soft: rgba(181, 90, 44, 0.1);
-      --soon-bg: #ece6dc;
-      --soon-ink: #6a6258;
-      --shadow-card:
-        0 1px 2px rgba(28, 25, 23, 0.04),
-        0 10px 26px -14px rgba(28, 25, 23, 0.12);
-      --shadow-card-hover:
-        0 2px 6px rgba(28, 25, 23, 0.06),
-        0 16px 34px -14px rgba(28, 25, 23, 0.16);
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --max-w: 1040px;
-    }
+      --bg: #faf7fd;
+      --card: #ffffff;
+      --card-soon: #f6f2fa;
+      --pill-bg: #f1e9fa;
+      --border: #e7ddf2;
+      --border-hover: #d5c5e8;
+      --ink: #332b40;
+      --muted: #6e647d;
+      --link: #6f58a8;
+      --link-hover: #5b4587;
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #151311;
-        --bg-band: #1b1815;
-        --surface: #201d19;
-        --surface-muted: #191613;
-        --ink: #f3eee6;
-        --ink-secondary: #b9b0a5;
-        --ink-muted: #8f867b;
-        --border: rgba(243, 238, 230, 0.1);
-        --border-strong: rgba(243, 238, 230, 0.2);
-        --primary: #5bbba9;
-        --primary-hover: #73cbb9;
-        --primary-soft: rgba(91, 187, 169, 0.13);
-        --primary-ink: #0f1c19;
-        --warm: #e08d5e;
-        --warm-soft: rgba(224, 141, 94, 0.14);
-        --soon-bg: rgba(243, 238, 230, 0.08);
-        --soon-ink: #a69d92;
-        --shadow-card:
-          0 1px 2px rgba(0, 0, 0, 0.28),
-          0 10px 26px -14px rgba(0, 0, 0, 0.55);
-        --shadow-card-hover:
-          0 2px 6px rgba(0, 0, 0, 0.35),
-          0 18px 34px -12px rgba(0, 0, 0, 0.65);
-      }
+      --tag-brain-bg: #efe7fa;
+      --tag-brain-ink: #5b4587;
+      --tag-twitch-bg: #e6f1fc;
+      --tag-twitch-ink: #3a648f;
+      --tag-discord-bg: #fcebf1;
+      --tag-discord-ink: #8f4b64;
+      --tag-monitor-bg: #e6f6f0;
+      --tag-monitor-ink: #366e5b;
+
+      --shadow-soft: 0 2px 12px -4px rgba(84, 61, 122, 0.08);
+      --shadow-hover: 0 8px 22px -8px rgba(84, 61, 122, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --font-sans: "Nunito", "Quicksand", ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     *, *::before, *::after {
@@ -82,20 +50,21 @@
     }
 
     html {
-      scroll-behavior: smooth;
       -webkit-text-size-adjust: 100%;
     }
 
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: var(--font-sans);
-      font-size: 16px;
-      line-height: 1.6;
+      font-size: 15.5px;
+      line-height: 1.65;
       color: var(--ink);
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 80% 42% at 18% 0%, rgba(181, 90, 44, 0.09), transparent 70%),
-        radial-gradient(ellipse 65% 38% at 85% 4%, rgba(30, 107, 94, 0.08), transparent 68%);
+        radial-gradient(ellipse 75% 42% at 20% 0%, rgba(239, 231, 250, 0.85), transparent 70%),
+        radial-gradient(ellipse 65% 38% at 85% 6%, rgba(230, 241, 252, 0.65), transparent 68%),
+        radial-gradient(ellipse 60% 35% at 50% 100%, rgba(252, 235, 241, 0.55), transparent 70%);
       background-repeat: no-repeat;
       -webkit-font-smoothing: antialiased;
     }
@@ -105,368 +74,197 @@
       text-decoration: none;
     }
 
-    a:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--primary);
+    a:focus-visible {
+      outline: 2px solid var(--link);
       outline-offset: 3px;
       border-radius: 6px;
     }
 
     code {
       font-family: var(--font-mono);
-      font-size: 0.87em;
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: var(--bg-band);
-      border: 1px solid var(--border);
+      font-size: 0.86em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--pill-bg);
       color: var(--ink);
     }
 
-    .container {
+    .page {
       width: 100%;
-      max-width: var(--max-w);
+      max-width: 780px;
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 64px 22px 56px;
     }
 
     /* Header */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      background: var(--bg);
-      background: color-mix(in srgb, var(--bg) 86%, transparent);
-      border-bottom: 1px solid var(--border);
+    .hero {
+      text-align: center;
+      margin-bottom: 44px;
     }
 
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      min-height: 64px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.02rem;
-      letter-spacing: -0.015em;
-    }
-
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--primary);
-      color: var(--primary-ink);
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: var(--tag-brain-bg);
+      color: var(--link);
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      flex-shrink: 0;
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 0.92rem;
-      color: var(--ink-secondary);
-    }
-
-    .nav a {
-      transition: color 0.16s ease;
-    }
-
-    .nav a:hover {
-      color: var(--ink);
-    }
-
-    /* Hero */
-    .hero {
-      padding: 76px 0 64px;
-    }
-
-    .eyebrow {
-      margin: 0 0 14px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.11em;
-      text-transform: uppercase;
-      color: var(--primary);
+      box-shadow: var(--shadow-soft);
     }
 
     h1 {
       margin: 0;
-      max-width: 17ch;
-      font-family: var(--font-serif);
-      font-size: clamp(2.25rem, 5vw, 3.45rem);
-      font-weight: 600;
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-    }
-
-    .hero-lead {
-      margin: 22px 0 0;
-      max-width: 58ch;
-      font-size: clamp(1.03rem, 1.8vw, 1.14rem);
-      line-height: 1.65;
-      color: var(--ink-secondary);
-    }
-
-    .hero-actions {
-      margin-top: 32px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 20px;
-      border-radius: 10px;
-      font-size: 0.94rem;
-      font-weight: 600;
-      line-height: 1.2;
-      border: 1px solid transparent;
-      transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        transform 0.18s ease;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: var(--primary-ink);
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--ink-muted);
-      transform: translateY(-1px);
-    }
-
-    .hero-facts {
-      margin-top: 48px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .fact-label {
-      display: block;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .fact-desc {
-      display: block;
-      margin-top: 2px;
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-    }
-
-    /* Section framing */
-    .section {
-      padding: 72px 0;
-    }
-
-    .section-band {
-      background: var(--bg-band);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-head {
-      max-width: 60ch;
-      margin-bottom: 36px;
-    }
-
-    .section-kicker {
-      margin: 0 0 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--warm);
-    }
-
-    h2 {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: clamp(1.65rem, 3.2vw, 2.2rem);
-      font-weight: 600;
-      line-height: 1.2;
+      font-size: clamp(1.9rem, 4.2vw, 2.35rem);
+      font-weight: 700;
       letter-spacing: -0.02em;
+      line-height: 1.2;
       color: var(--ink);
     }
 
-    .section-sub {
-      margin: 12px 0 0;
-      color: var(--ink-secondary);
-      font-size: 0.98rem;
+    .subtitle {
+      margin: 12px auto 0;
+      max-width: 48ch;
+      font-size: 1rem;
+      color: var(--muted);
     }
 
-    /* What it offers */
-    .offers-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+    /* Sections */
+    .section {
+      margin-top: 32px;
     }
 
-    .offer-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 26px 26px 24px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .offer-num {
-      display: inline-block;
-      margin-bottom: 12px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
+    .section-title {
+      margin: 0 0 12px 2px;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--primary);
       letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
-    .offer-item h3 {
-      margin: 0 0 8px;
-      font-size: 1.08rem;
-      font-weight: 650;
-      letter-spacing: -0.01em;
-      color: var(--ink);
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-soft);
     }
 
-    .offer-item p {
+    /* What it does */
+    .notes {
       margin: 0;
-      font-size: 0.94rem;
-      color: var(--ink-secondary);
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .notes li {
+      position: relative;
+      padding-left: 18px;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+
+    .notes li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.68em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #bfa9e6;
     }
 
     /* How it works */
-    .flow {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr) auto minmax(0, 1fr);
-      align-items: stretch;
-      gap: 14px;
-    }
-
-    .flow-step {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px 22px;
-      box-shadow: var(--shadow-card);
+    .flow-pills {
       display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
-    .flow-step-tag {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
+    .flow-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--ink);
+      font-size: 0.86rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      margin-bottom: 10px;
     }
 
-    .flow-step h3 {
-      margin: 0 0 8px;
-      font-size: 1.06rem;
-      font-weight: 650;
-      letter-spacing: -0.01em;
+    .flow-pill--sky {
+      background: var(--tag-twitch-bg);
+      color: var(--tag-twitch-ink);
     }
 
-    .flow-step p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--ink-secondary);
+    .flow-pill--mint {
+      background: var(--tag-monitor-bg);
+      color: var(--tag-monitor-ink);
+    }
+
+    .flow-pill--blush {
+      background: var(--tag-discord-bg);
+      color: var(--tag-discord-ink);
     }
 
     .flow-arrow {
-      display: grid;
-      place-items: center;
-      color: var(--ink-muted);
-      padding: 0 2px;
-    }
-
-    .flow-arrow svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .flow-note {
-      margin: 22px 0 0;
+      color: var(--muted);
       font-size: 0.9rem;
-      color: var(--ink-secondary);
-      max-width: 68ch;
+      user-select: none;
     }
 
-    /* Repositories grid */
+    .flow-desc {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* Repository cards */
     .repo-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+      gap: 14px;
     }
 
     .repo-card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 26px;
-      box-shadow: var(--shadow-card);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-soft);
       display: flex;
       flex-direction: column;
+      gap: 10px;
       transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        border-color 0.2s ease;
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease;
     }
 
-    .repo-card--live:hover {
+    a.repo-card:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-card-hover);
-      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-hover);
     }
 
     .repo-card--soon {
-      background: var(--surface-muted);
+      background: var(--card-soon);
       box-shadow: none;
     }
 
-    .repo-meta {
+    .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
+      gap: 8px;
     }
 
     .tag {
@@ -476,438 +274,203 @@
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
     }
 
-    .tag-core {
-      background: var(--primary-soft);
-      color: var(--primary);
+    .tag-brain {
+      background: var(--tag-brain-bg);
+      color: var(--tag-brain-ink);
     }
 
-    .tag-optional {
-      background: var(--warm-soft);
-      color: var(--warm);
+    .tag-twitch {
+      background: var(--tag-twitch-bg);
+      color: var(--tag-twitch-ink);
     }
 
-    .tag-soon {
-      background: var(--soon-bg);
-      color: var(--soon-ink);
+    .tag-discord {
+      background: var(--tag-discord-bg);
+      color: var(--tag-discord-ink);
+    }
+
+    .tag-monitor {
+      background: var(--tag-monitor-bg);
+      color: var(--tag-monitor-ink);
     }
 
     .repo-card h3 {
       margin: 0;
-      font-family: var(--font-serif);
-      font-size: 1.32rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--ink);
-    }
-
-    .repo-slug {
-      margin: 4px 0 14px;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      color: var(--ink-muted);
-      word-break: break-word;
     }
 
     .repo-desc {
       margin: 0;
-      font-size: 0.94rem;
-      color: var(--ink-secondary);
+      font-size: 0.9rem;
+      color: var(--muted);
       flex: 1;
     }
 
-    .repo-footer {
-      margin-top: 22px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .repo-link {
+    .repo-foot {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--link);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--primary);
-      transition: color 0.16s ease, gap 0.16s ease;
+      gap: 5px;
     }
 
-    .repo-link:hover {
-      color: var(--primary-hover);
-      gap: 9px;
+    a.repo-card:hover .repo-foot {
+      color: var(--link-hover);
     }
 
-    .repo-hint {
-      font-size: 0.8rem;
-      color: var(--ink-muted);
-    }
-
-    .repo-soon-label {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--soon-ink);
+    .repo-foot--soon {
+      color: var(--muted);
+      font-weight: 500;
     }
 
     /* Footer */
     .site-footer {
-      border-top: 1px solid var(--border);
-      padding: 40px 0 56px;
-      font-size: 0.86rem;
-      color: var(--ink-muted);
+      margin-top: 44px;
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--muted);
     }
 
-    .footer-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .footer-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--ink-secondary);
-      font-weight: 500;
-    }
-
-    .footer-note {
-      margin: 0;
-      max-width: 78ch;
-      line-height: 1.6;
-    }
-
-    /* Responsive */
-    @media (max-width: 860px) {
-      .flow {
-        grid-template-columns: 1fr;
-        gap: 10px;
+    @media (max-width: 640px) {
+      .page {
+        padding: 44px 18px 44px;
       }
 
-      .flow-arrow {
-        padding: 2px 0;
-      }
-
-      .flow-arrow svg {
-        transform: rotate(90deg);
-      }
-    }
-
-    @media (max-width: 720px) {
-      .hero {
-        padding: 52px 0 48px;
-      }
-
-      .section {
-        padding: 52px 0;
-      }
-
-      .hero-facts,
-      .offers-grid,
       .repo-grid {
         grid-template-columns: 1fr;
       }
 
-      .nav {
-        gap: 16px;
-        font-size: 0.86rem;
-      }
-    }
-
-    @media (max-width: 460px) {
-      .container {
-        padding: 0 18px;
-      }
-
-      .header-inner {
-        flex-wrap: wrap;
-        padding: 12px 0;
-      }
-
-      .repo-card,
-      .offer-item,
-      .flow-step {
-        padding: 20px;
+      .panel,
+      .repo-card {
+        padding: 18px 18px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-
-      .btn,
-      .repo-card,
-      .repo-link {
+      .repo-card {
         transition: none;
       }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="MiChanBot home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.1A8.5 8.5 0 1 1 21 12Z" />
-            <path d="M9.5 11.5h.01" />
-            <path d="M14.5 11.5h.01" />
-          </svg>
-        </span>
-        <span>MiChanBot</span>
-      </a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="#offers">What It Offers</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#repositories">Repositories</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="top">
-    <section class="hero">
-      <div class="container">
-        <p class="eyebrow">Open-Source Stream Companion</p>
-        <h1>A cozy, cloud-hosted AI companion for your live stream.</h1>
-        <p class="hero-lead">
-          MiChanBot runs privately in your own Cloudflare account with Google Gemini so your channel has a warm, in-character chat buddy—with no local PC or always-on server to maintain.
-        </p>
-
-        <div class="hero-actions">
-          <a id="cta-repositories" class="btn btn-primary" href="#repositories">Explore Repositories</a>
-          <a id="cta-how-it-works" class="btn btn-secondary" href="#how-it-works">How It Works</a>
-        </div>
-
-        <div class="hero-facts" aria-label="Key highlights">
-          <div>
-            <span class="fact-label">100% Cloud-Hosted</span>
-            <span class="fact-desc">Runs on Cloudflare Workers &amp; Google Gemini</span>
-          </div>
-          <div>
-            <span class="fact-label">Privacy-First Memory</span>
-            <span class="fact-desc">Short-term chat context purged automatically</span>
-          </div>
-          <div>
-            <span class="fact-label">Modular &amp; Open Source</span>
-            <span class="fact-desc">Start with Brain + Twitch, expand when ready</span>
-          </div>
-        </div>
+  <main class="page">
+    <header class="hero">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.1A8.5 8.5 0 1 1 21 12Z" />
+          <path d="M9.5 11.2h.01" />
+          <path d="M14.5 11.2h.01" />
+          <path d="M9.8 14.3a3.2 3.2 0 0 0 4.4 0" />
+        </svg>
       </div>
-    </section>
-
-    <section id="offers" class="section">
-      <div class="container">
-        <div class="section-head">
-          <p class="section-kicker">What It Offers</p>
-          <h2>Built to feel welcoming, not intrusive.</h2>
-          <p class="section-sub">
-            Designed for small-to-medium streams that want friendly personality, simple browser controls, and predictable cloud hosting.
-          </p>
-        </div>
-
-        <div class="offers-grid">
-          <article class="offer-item">
-            <span class="offer-num">01</span>
-            <h3>Your Own Personality &amp; Languages</h3>
-            <p>
-              Write the character persona you want. The bot replies only when viewers mention or reply to it—never spamming unprompted—and adapts naturally to each viewer's language.
-            </p>
-          </article>
-
-          <article class="offer-item">
-            <span class="offer-num">02</span>
-            <h3>Stream-Native Twitch Interactions</h3>
-            <p>
-              React in character to Channel Points rewards, greet new followers, post gentle live-only break reminders, and naturally include verified Twitch emotes.
-            </p>
-          </article>
-
-          <article class="offer-item">
-            <span class="offer-num">03</span>
-            <h3>Short-Term Memory, Privacy by Design</h3>
-            <p>
-              Remembers just a few minutes of recent chat so answers make sense in context, then forgets automatically. Your AI backend stays private inside your Cloudflare account.
-            </p>
-          </article>
-
-          <article class="offer-item">
-            <span class="offer-num">04</span>
-            <h3>Browser Setup &amp; Built-In Resilience</h3>
-            <p>
-              Deploy without a local PC, manage settings through built-in <code>/setup</code> and <code>/admin</code> pages, and rely on automatic fallback to a backup Gemini model during busy chat moments.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="how-it-works" class="section section-band">
-      <div class="container">
-        <div class="section-head">
-          <p class="section-kicker">How It Works</p>
-          <h2>Two small Workers working together in your cloud.</h2>
-          <p class="section-sub">
-            MiChanBot splits platform connections from the AI core so your persona stays reusable across platforms while your AI engine stays off the public internet.
-          </p>
-        </div>
-
-        <div class="flow" role="list" aria-label="MiChanBot high-level architecture">
-          <div class="flow-step" role="listitem">
-            <span class="flow-step-tag">Step 01 · Community</span>
-            <h3>Chat &amp; Channel Events</h3>
-            <p>
-              Viewers mention your bot, reply to its messages, redeem Channel Points, or follow your Twitch channel.
-            </p>
-          </div>
-
-          <div class="flow-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14" />
-              <path d="m13 6 6 6-6 6" />
-            </svg>
-          </div>
-
-          <div class="flow-step" role="listitem">
-            <span class="flow-step-tag">Step 02 · Your Cloudflare Account</span>
-            <h3>Adapter &amp; Private Brain</h3>
-            <p>
-              The <strong>Platform Adapter</strong> receives events and hosts your <code>/setup</code> and <code>/admin</code> UI, passing context internally to <strong>MiChanBot Brain</strong> for persona and short-term memory.
-            </p>
-          </div>
-
-          <div class="flow-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14" />
-              <path d="m13 6 6 6-6 6" />
-            </svg>
-          </div>
-
-          <div class="flow-step" role="listitem">
-            <span class="flow-step-tag">Step 03 · Google Gemini</span>
-            <h3>In-Character Reply</h3>
-            <p>
-              Brain generates a friendly reply using your primary or backup Gemini model, and the adapter posts it right back to chat.
-            </p>
-          </div>
-        </div>
-
-        <p class="flow-note">
-          Everything runs inside your own Cloudflare account under your own API keys—no shared third-party bot server sits in the middle of your stream.
-        </p>
-      </div>
-    </section>
-
-    <section id="repositories" class="section">
-      <div class="container">
-        <div class="section-head">
-          <p class="section-kicker">Repositories</p>
-          <h2>The MiChanBot Ecosystem</h2>
-          <p class="section-sub">
-            Set up <strong>Brain</strong> first, then connect <strong>Twitch</strong> for the core experience. Optional extensions for Discord and health monitoring are on the way.
-          </p>
-        </div>
-
-        <div class="repo-grid">
-          <article class="repo-card repo-card--live" id="card-brain">
-            <div class="repo-meta">
-              <span class="tag tag-core">Core · Step 1</span>
-            </div>
-            <h3>MiChanBot Brain</h3>
-            <p class="repo-slug">michanbot19/michanbot-brain-public</p>
-            <p class="repo-desc">
-              The shared, private AI engine behind MiChanBot. Manages your bot's personality, short-term chat memory, natural language adaptation, and automatic Gemini model fallback.
-            </p>
-            <div class="repo-footer">
-              <a
-                id="link-repo-brain"
-                class="repo-link"
-                href="https://github.com/michanbot19/michanbot-brain-public"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View on GitHub <span aria-hidden="true">↗</span>
-              </a>
-              <span class="repo-hint">Set up first</span>
-            </div>
-          </article>
-
-          <article class="repo-card repo-card--live" id="card-twitch">
-            <div class="repo-meta">
-              <span class="tag tag-core">Core · Step 2</span>
-            </div>
-            <h3>MiChanBot Twitch</h3>
-            <p class="repo-slug">michanbot19/michanbot-twitch-public</p>
-            <p class="repo-desc">
-              Connects MiChanBot Brain to your Twitch channel for mention replies, Channel Points reactions, follower greetings, break reminders, emote replies, and browser-based setup and admin controls.
-            </p>
-            <div class="repo-footer">
-              <a
-                id="link-repo-twitch"
-                class="repo-link"
-                href="https://github.com/michanbot19/michanbot-twitch-public"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View on GitHub <span aria-hidden="true">↗</span>
-              </a>
-              <span class="repo-hint">Requires Brain</span>
-            </div>
-          </article>
-
-          <article class="repo-card repo-card--soon" id="card-discord" aria-label="MiChanBot Discord — Coming soon">
-            <div class="repo-meta">
-              <span class="tag tag-optional">Optional Extension</span>
-              <span class="tag tag-soon">Coming Soon</span>
-            </div>
-            <h3>MiChanBot Discord</h3>
-            <p class="repo-slug">michanbot19/michanbot-discord-public</p>
-            <p class="repo-desc">
-              Brings your shared MiChanBot personality to a Discord server for direct <code>@mention</code> replies with Discord-only instructions—kept completely separate from your Twitch stream.
-            </p>
-            <div class="repo-footer">
-              <span class="repo-soon-label">Coming soon</span>
-              <span class="repo-hint">Optional · Requires Brain</span>
-            </div>
-          </article>
-
-          <article class="repo-card repo-card--soon" id="card-monitor" aria-label="MiChanBot Monitor — Coming soon">
-            <div class="repo-meta">
-              <span class="tag tag-optional">Optional Extension</span>
-              <span class="tag tag-soon">Coming Soon</span>
-            </div>
-            <h3>MiChanBot Monitor</h3>
-            <p class="repo-slug">michanbot19/michanbot-monitor-public</p>
-            <p class="repo-desc">
-              Automated cloud availability checks for your deployed MiChanBot Workers, tracking uptime privately and sending incident and recovery alerts to Discord.
-            </p>
-            <div class="repo-footer">
-              <span class="repo-soon-label">Coming soon</span>
-              <span class="repo-hint">Optional · Health alerts</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-top">
-        <span>MiChanBot · MIT License</span>
-        <span>Maintained by michanbot19</span>
-      </div>
-      <p class="footer-note">
-        Good to know: MiChanBot reads text chat and basic live/offline status only—it cannot see your screen or hear stream audio. Implementation is largely AI-assisted; review and self-host at your own risk. Usage is subject to Cloudflare Workers and Google Gemini API terms and regional eligibility (including 18+ requirements).
+      <h1>MiChanBot</h1>
+      <p class="subtitle">
+        A cozy, self-hosted AI chat companion for live streams — running on Cloudflare Workers and Google Gemini.
       </p>
-    </div>
-  </footer>
+    </header>
+
+    <section class="section" aria-labelledby="what-heading">
+      <h2 id="what-heading" class="section-title">What it does</h2>
+      <div class="panel">
+        <ul class="notes">
+          <li>Chats in character when viewers <code>@mention</code> or reply to it, adapting naturally to their language.</li>
+          <li>Supports Twitch Channel Points, optional follower greetings, channel emotes, and gentle break reminders.</li>
+          <li>Keeps only short-term chat memory (cleared automatically) and stays private in your own Cloudflare account.</li>
+          <li>Runs 100% in the cloud with a simple browser <code>/setup</code> and <code>/admin</code> page — no local PC needed.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="section-title">How it works</h2>
+      <div class="panel">
+        <div class="flow-pills" aria-label="Architecture flow: Twitch Chat connects to Twitch Adapter, which talks to Private Brain and Google Gemini">
+          <span class="flow-pill flow-pill--sky">Twitch Chat</span>
+          <span class="flow-arrow" aria-hidden="true">↔</span>
+          <span class="flow-pill flow-pill--blush">Twitch Adapter</span>
+          <span class="flow-arrow" aria-hidden="true">↔</span>
+          <span class="flow-pill">Private Brain</span>
+          <span class="flow-arrow" aria-hidden="true">↔</span>
+          <span class="flow-pill flow-pill--mint">Google Gemini</span>
+        </div>
+        <p class="flow-desc">
+          Two small Workers live in your own Cloudflare account: the adapter connects to Twitch and hosts your <code>/setup</code> and <code>/admin</code> UI, while Brain stays private to handle your bot's personality, short-term memory, and Gemini replies.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="repos-heading">
+      <h2 id="repos-heading" class="section-title">Repositories</h2>
+      <div class="repo-grid">
+        <a
+          id="card-brain"
+          class="repo-card"
+          href="https://github.com/michanbot19/michanbot-brain-public"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="card-top">
+            <span class="tag tag-brain">Core · Step 1</span>
+          </div>
+          <h3>MiChanBot Brain</h3>
+          <p class="repo-desc">
+            Private AI engine handling core persona, short-term chat memory, language adaptation, and backup Gemini fallback.
+          </p>
+          <span class="repo-foot">michanbot-brain-public <span aria-hidden="true">↗</span></span>
+        </a>
+
+        <a
+          id="card-twitch"
+          class="repo-card"
+          href="https://github.com/michanbot19/michanbot-twitch-public"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="card-top">
+            <span class="tag tag-twitch">Core · Step 2</span>
+          </div>
+          <h3>MiChanBot Twitch</h3>
+          <p class="repo-desc">
+            Connects Brain to Twitch chat with emotes, Channel Points, follower greetings, break reminders, and browser UI.
+          </p>
+          <span class="repo-foot">michanbot-twitch-public <span aria-hidden="true">↗</span></span>
+        </a>
+
+        <article id="card-discord" class="repo-card repo-card--soon" aria-label="MiChanBot Discord — Coming soon">
+          <div class="card-top">
+            <span class="tag tag-discord">Optional</span>
+          </div>
+          <h3>MiChanBot Discord</h3>
+          <p class="repo-desc">
+            Optional Discord <code>@mention</code> adapter sharing Brain's personality while staying separate from Twitch.
+          </p>
+          <span class="repo-foot repo-foot--soon">Coming soon</span>
+        </article>
+
+        <article id="card-monitor" class="repo-card repo-card--soon" aria-label="MiChanBot Monitor — Coming soon">
+          <div class="card-top">
+            <span class="tag tag-monitor">Optional</span>
+          </div>
+          <h3>MiChanBot Monitor</h3>
+          <p class="repo-desc">
+            Optional cloud health checks for your deployed Workers with incident and recovery alerts to Discord.
+          </p>
+          <span class="repo-foot repo-foot--soon">Coming soon</span>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      michanbot19 · MIT License · AI-assisted project · text chat only (no stream vision or audio)
+    </footer>
+  </main>
 </body>
 </html>
