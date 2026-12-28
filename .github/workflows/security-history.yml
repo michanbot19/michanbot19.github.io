@@ -1,0 +1,110 @@
+name: Full-history secret scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Gitleaks (all reachable history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out full Git history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Pin an official release and verify its published linux_x64 SHA-256.
+      # Avoid gitleaks-action@v2 (obsolete Node 20 runtime) and range-only scans
+      # that can pass with 0 commits scanned on merge commits.
+      - name: Install verified Gitleaks v8.30.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/gitleaks_8.30.1_linux_x64.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" \
+            --output "$archive"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check --status
+          tar --extract --gzip --file "$archive" --directory "$RUNNER_TEMP" gitleaks
+          chmod +x "$RUNNER_TEMP/gitleaks"
+          "$RUNNER_TEMP/gitleaks" version
+
+      - name: Scan all reachable refs without exposing secrets in logs
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+            echo "::error::Shallow checkout detected; refusing to report full-history scan as clean."
+            exit 1
+          fi
+          reachable_commits="$(git rev-list --all --count)"
+          if [ "${reachable_commits:-0}" -lt 1 ]; then
+            echo "::error::Expected at least 1 reachable Git commit to scan, found ${reachable_commits:-0}."
+            exit 1
+          fi
+
+          # The JSON report may contain sensitive matches, despite redacted
+          # terminal output. Never upload it as an artifact or print it.
+          report="$RUNNER_TEMP/gitleaks-report.json"
+          private_log="$RUNNER_TEMP/gitleaks-private-output.log"
+          "$RUNNER_TEMP/gitleaks" git \
+            --log-opts="--all" \
+            --redact=100 \
+            --report-format=json \
+            --report-path="$report" \
+            . > "$private_log" 2>&1
+          status=$?
+
+          if [ "$status" -eq 0 ]; then
+            scanned_commits="$(node -e '
+              const fs = require("node:fs");
+              const text = fs.readFileSync(process.argv[1], "utf8").replace(/\x1b\[[0-9;]*m/g, "");
+              const match = text.match(/(\d+)\s+commits?\s+scanned/i);
+              process.stdout.write(match ? match[1] : "");
+            ' "$private_log")"
+            if [ -z "$scanned_commits" ] || [ "$scanned_commits" -lt 1 ]; then
+              echo "::error::Gitleaks exited 0 without scanning any commits (scanned=${scanned_commits:-0}, reachable=${reachable_commits})."
+              exit 1
+            fi
+            echo "Gitleaks: scanned ${scanned_commits} commit(s) across ${reachable_commits} reachable commit(s); no findings."
+            exit 0
+          fi
+
+          if [ "$status" -eq 1 ] && [ -s "$report" ]; then
+            # Summarize rule IDs and counts only; keep this inline so no extra
+            # script files are published to the static GitHub Pages root.
+            node -e '
+              const fs = require("node:fs");
+              try {
+                const findings = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+                if (!Array.isArray(findings)) throw new Error();
+                const counts = new Map();
+                for (const finding of findings) {
+                  const raw = finding && typeof finding === "object" ? finding.RuleID : "";
+                  const ruleId = typeof raw === "string" && /^[a-z][a-z0-9_-]{0,79}$/i.test(raw) ? raw : "unknown-rule";
+                  counts.set(ruleId, (counts.get(ruleId) || 0) + 1);
+                }
+                console.log(`Potential secret findings: ${findings.length}`);
+                for (const [id, count] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
+                  console.log(`  - ${id}: ${count}`);
+                }
+                console.log("No secret values, source lines, author identities or file paths are displayed.");
+              } catch {
+                console.error("Unable to read the private Gitleaks JSON report. Keep it local and inspect it securely.");
+                process.exitCode = 2;
+              }
+            ' "$report"
+            echo "::error::Gitleaks reported potential credentials. Review privately, rotate/revoke confirmed secrets, then decide on history remediation. Do not commit a baseline or raw report."
+            exit 1
+          fi
+
+          echo "::error::Gitleaks did not complete successfully (exit code $status). Investigate securely; raw scan output is not uploaded."
+          exit "$status"
