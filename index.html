@@ -404,9 +404,9 @@
       <h2 id="what-heading" class="section-title">What it does</h2>
       <div class="panel">
         <ul class="notes">
-          <li>Chats in character when viewers <code>@mention</code> or reply to it, adapting naturally to their language.</li>
-          <li>Supports Twitch Channel Points, optional follower greetings, channel emotes, and gentle break reminders.</li>
-          <li>Keeps only short-term chat memory (cleared automatically) and stays private in your own Cloudflare account.</li>
+          <li>Chats in character when viewers <code>@mention</code> or reply to it, detecting their language automatically (with optional multilingual adaptation).</li>
+          <li>Supports channel emotes, gentle break reminders, and optional Twitch Channel Points and follower greetings.</li>
+          <li>Keeps chat memory short-term (cleared automatically) and runs privately inside your own Cloudflare account.</li>
           <li>Runs 100% in the cloud with a simple browser <code>/setup</code> and <code>/admin</code> page — no local PC needed.</li>
         </ul>
       </div>
@@ -425,7 +425,7 @@
           <span class="flow-pill flow-pill--mint">Google Gemini</span>
         </div>
         <p class="flow-desc">
-          Two small Workers live in your own Cloudflare account: the adapter connects to Twitch and hosts your <code>/setup</code> and <code>/admin</code> UI, while Brain stays private to handle your bot's personality, short-term memory, and Gemini replies.
+          Two small Workers live in your own Cloudflare account: the adapter connects to Twitch, manages its own queue, and hosts your <code>/setup</code> and <code>/admin</code> UI — calling a standalone, private Brain over one-way RPC for your bot's personality, short-term memory, and Gemini replies.
         </p>
       </div>
     </section>
@@ -445,7 +445,7 @@
           </div>
           <h3>MiChanBot Brain</h3>
           <p class="repo-desc">
-            Private AI engine handling core persona, short-term chat memory, language adaptation, and backup Gemini fallback.
+            Standalone private AI engine for core persona, short-term memory, language detection &amp; adaptation, and Gemini fallback.
           </p>
           <span class="repo-foot">michanbot-brain-public <span aria-hidden="true">↗</span></span>
         </a>
@@ -492,7 +492,7 @@
     </section>
 
     <footer class="site-footer">
-      <p>michanbot19 · MIT License · AI-assisted project · text chat only (no stream vision or audio)</p>
+      <p>michanbot19 · MIT License · AI-driven implementation · text chat only (no stream vision or audio)</p>
       <p>
         No credit required to use (optional shoutout:
         <a href="https://www.twitch.tv/minori_arts" target="_blank" rel="noopener noreferrer">@minori_arts</a>)
