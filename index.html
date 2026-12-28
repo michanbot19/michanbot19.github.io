@@ -336,6 +336,28 @@
       text-align: center;
       font-size: 0.83rem;
       color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    .site-footer p {
+      margin: 0;
+    }
+
+    .site-footer a {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-color: rgba(111, 88, 168, 0.35);
+      transition:
+        color 0.15s ease,
+        text-decoration-color 0.15s ease;
+    }
+
+    .site-footer a:hover {
+      color: var(--link-hover);
+      text-decoration-color: currentColor;
     }
 
     @media (max-width: 640px) {
@@ -354,7 +376,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .repo-card {
+      .repo-card,
+      .site-footer a {
         transition: none;
       }
     }
@@ -469,7 +492,12 @@
     </section>
 
     <footer class="site-footer">
-      michanbot19 · MIT License · AI-assisted project · text chat only (no stream vision or audio)
+      <p>michanbot19 · MIT License · AI-assisted project · text chat only (no stream vision or audio)</p>
+      <p>
+        No credit required to use (optional shoutout:
+        <a href="https://www.twitch.tv/minori_arts" target="_blank" rel="noopener noreferrer">@minori_arts</a>)
+        · Please keep the MIT License in source code copies.
+      </p>
     </footer>
   </main>
 </body>
